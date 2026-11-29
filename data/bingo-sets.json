@@ -65,15 +65,8 @@
   },
   {
     "id": "3e05e2c7-0c86-4c5c-8952-fceceff374b5",
-    "name": "カルボン酸～芳香族カルボン酸",
+    "name": "芳香族炭化水素～芳香族カルボン酸",
     "compoundIds": [
-      "lactic-acid",
-      "fumaric-acid",
-      "maleic-acid",
-      "ethyl-acetate",
-      "acetic-anhydride",
-      "linoleic-acid",
-      "maleic-anhydride",
       "cumene-hydroperoxide",
       "benzenesulfonic-acid",
       "sodium-benzenesulfonate",
@@ -90,7 +83,15 @@
       "phthalic-acid",
       "terephthalic-acid",
       "phthalic-anhydride",
-      "246-trinitrotoluene"
+      "246-trinitrotoluene",
+      "ethylbenzene",
+      "styrene",
+      "p-xylene",
+      "cumene",
+      "p-dichlorobenzene",
+      "benzyl-alcohol",
+      "toluene",
+      "naphthalene"
     ]
   }
 ]
