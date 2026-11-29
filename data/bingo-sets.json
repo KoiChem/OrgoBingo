@@ -62,5 +62,35 @@
       "246-trinitrotoluene",
       "linoleic-acid"
     ]
+  },
+  {
+    "id": "3e05e2c7-0c86-4c5c-8952-fceceff374b5",
+    "name": "カルボン酸～芳香族カルボン酸",
+    "compoundIds": [
+      "lactic-acid",
+      "fumaric-acid",
+      "maleic-acid",
+      "ethyl-acetate",
+      "acetic-anhydride",
+      "linoleic-acid",
+      "maleic-anhydride",
+      "cumene-hydroperoxide",
+      "benzenesulfonic-acid",
+      "sodium-benzenesulfonate",
+      "nitrobenzene",
+      "p-nitrotoluene",
+      "phenol",
+      "m-cresol",
+      "2-naphthol",
+      "sodium-phenoxide",
+      "246-tribromophenol",
+      "picric-acid",
+      "phenyl-acetate",
+      "benzoic-acid",
+      "phthalic-acid",
+      "terephthalic-acid",
+      "phthalic-anhydride",
+      "246-trinitrotoluene"
+    ]
   }
 ]
