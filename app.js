@@ -46,8 +46,17 @@ $('settings').onclick=()=>{fallback();renderSettings();$('settings-dialog').show
 function filters(kind){
  const box=$(kind+'-filters'),state=filterState[kind];box.replaceChildren();
  const wrap=document.createElement('div');wrap.className='filter';
- const input=document.createElement('input');input.type='search';input.autocomplete='off';input.name=kind+'-compound-search';input.placeholder='キーワード';input.setAttribute('aria-label','キーワード');input.value=state.query;input.onchange=()=>{state.query=input.value;renderSettings();};wrap.append(input);
+ const input=document.createElement('input');input.type='search';input.autocomplete='off';input.name=kind+'-compound-search';input.placeholder='キーワード';input.setAttribute('aria-label','キーワード');input.value=state.query;input.onchange=()=>{state.query=input.value;if(kind==='master')renderMasterRows();else renderSettings();};wrap.append(input);
  for(const [key,label] of [['functionalGroups','官能基・構造の分類'],['skeletonCategories','骨格分類'],['tags','タグ']]){
+  if(kind==='master'&&key!=='skeletonCategories'){
+   const button=document.createElement('button');
+   button.className='filter-modal-trigger';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','master-filter-dialog');
+   const updateLabel=()=>{button.textContent=label+'：'+(state[key].length?state[key].length+'件':'指定なし');};
+   updateLabel();
+   button.onclick=()=>openMasterFilter(key,label,button,updateLabel);
+   wrap.append(button);
+   continue;
+  }
   const disclosure=document.createElement('details');disclosure.open=!!filterOpen[kind][key];
   const summary=document.createElement('summary');summary.textContent=label+'：'+(state[key].length?state[key].join('、')+'（'+state[key].length+'件）':'指定なし');disclosure.append(summary);
   const choices=checks(data.categories[key],state[key],(v,on)=>{state[key]=on?[...state[key],v]:state[key].filter(x=>x!==v);renderSettings();},false);disclosure.append(choices);disclosure.ontoggle=()=>{filterOpen[kind][key]=disclosure.open;};wrap.append(disclosure);
@@ -55,11 +64,29 @@ function filters(kind){
  const sort=document.createElement('div');sort.className='sort-choices';sort.setAttribute('aria-label','並べ替え');
  for(const [value,label] of [['original','元の順序'],['id','英語ID'],['nameJa','日本語名'],['nameEn','英語名'],['functionalGroups','官能基・構造の分類'],['skeletonCategory','骨格分類']]){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',state.sort===value);b.onclick=()=>{state.sort=value;renderSettings();};sort.append(b);}wrap.append(sort);box.append(wrap);
 }
+function openMasterFilter(key,label,trigger,updateLabel){
+ const dialog=$('master-filter-dialog'),options=data.categories[key];
+ const choices=checks(options,filterState.master[key]);
+ const inputs=[...choices.querySelectorAll('input')];
+ $('master-filter-title').textContent=label;
+ $('master-filter-choices').replaceChildren(choices);
+ $('master-filter-choices').scrollTop=0;
+ $('master-filter-all').onclick=()=>{for(const input of inputs)input.checked=true;};
+ $('master-filter-none').onclick=()=>{for(const input of inputs)input.checked=false;};
+ $('master-filter-apply').onclick=()=>{
+  filterState.master[key]=options.filter((_,index)=>inputs[index].checked);
+  updateLabel();
+  renderMasterRows();
+  dialog.close();
+ };
+ trigger.focus({preventScroll:true});
+ dialog.showModal();
+}
 function visible(items,kind){const f=filterState[kind];return OrgoCore.sortCompounds(OrgoCore.filterCompounds(items,f),f.sort,data.categories);}
 function input(value,change,disabled=false){const el=document.createElement('input');el.type='text';el.autocomplete='off';el.value=value;el.disabled=disabled;el.onchange=()=>change(el.value);return el;}
 function cell(row,content){const td=document.createElement('td');if(content instanceof Node)td.append(content);else td.textContent=content;row.append(td);return td;}
 function image(c){const img=document.createElement('img');img.src=structureUrl(c);img.alt=c.nameJa+'の構造式';return img;}
-function checks(options,values,change,disabled,radioName){const box=document.createElement('div');box.className='choice-buttons';for(const v of options){const l=document.createElement('label'),c=document.createElement('input');c.type=radioName?'radio':'checkbox';if(radioName)c.name=radioName;c.checked=values.includes(v);c.disabled=disabled;c.onchange=()=>change(v,c.checked);l.append(c,document.createTextNode(v));box.append(l);}return box;}
+function checks(options,values,change,disabled=false,radioName){const box=document.createElement('div');box.className='choice-buttons';for(const v of options){const l=document.createElement('label'),c=document.createElement('input');c.type=radioName?'radio':'checkbox';if(radioName)c.name=radioName;c.checked=values.includes(v);c.disabled=disabled;if(change)c.onchange=()=>change(v,c.checked);l.append(c,document.createTextNode(v));box.append(l);}return box;}
 function chemicalInput(el,formulaOnly){
  const wrap=document.createElement('span'),preview=document.createElement('span'),content=document.createElement('span');
  wrap.className='chemical-input';preview.className='chemical-input-preview';preview.setAttribute('aria-hidden','true');
@@ -88,7 +115,10 @@ function renderEditor(canEdit){
 }
 function renderSettings(){if(!data)return;fallback();refreshStatus();filters('set');filters('master');if($('add-dialog').open)filters('add');const set=findSet(editing), sel=$('edit-set');sel.replaceChildren();for(const s of data.sets){const b=document.createElement('button');b.textContent=s.name;b.setAttribute('aria-pressed',s.id===editing);b.onclick=()=>{editing=s.id;renderSettings();};sel.append(b);}const canEdit=!!baseline&&!busy&&!pending;for(const id of ['new-set','copy-set','rename-set','delete-set','add'])$(id).disabled=!canEdit||(id!=='new-set'&&!set);
  const map=new Map(data.compounds.map(c=>[c.id,c]));const members=set?set.compoundIds.map(id=>map.get(id)):[];const shown=visible(members,'set');const f=filterState.set;const filtered=!!f.query.trim()||['functionalGroups','skeletonCategories','tags'].some(k=>f[k].length);$('counts').textContent=set?`登録 ${members.length}種 ｜ 表示ON ${members.filter(c=>active(set.id,c.id)).length}種${filtered?' ｜ 絞り込み結果 '+shown.length+'種':''}`:'ビンゴセットがありません';$('all-on').disabled=$('all-off').disabled=!shown.length;const rows=$('set-rows');rows.replaceChildren();for(const c of shown){const tr=document.createElement('tr');cell(tr,String(set.compoundIds.indexOf(c.id)+1));const chk=document.createElement('input');chk.type='checkbox';chk.checked=active(set.id,c.id);chk.setAttribute('aria-label',c.nameJa+'の表示');chk.onchange=()=>{setActive(set.id,c.id,chk.checked);renderSettings();};const checkLabel=document.createElement('label');checkLabel.className='set-check';checkLabel.append(chk);cell(tr,checkLabel);cell(tr,c.nameJa);cell(tr,c.functionalGroups.join('、'));cell(tr,c.skeletonCategory);cell(tr,c.tags.join('、'));cell(tr,image(c));const del=document.createElement('button');del.textContent='削除';del.disabled=!canEdit;del.onclick=()=>{set.compoundIds=set.compoundIds.filter(id=>id!==c.id);renderSettings();};cell(tr,del);rows.append(tr);}
- const mr=$('master-rows');mr.replaceChildren();for(const c of visible(data.compounds,'master')){const tr=document.createElement('tr');tr.classList.toggle('selected-row',c.id===masterEditing);const b=document.createElement('button');b.className='compound-choice';b.textContent=c.nameJa;const sub=document.createElement('small');sub.textContent=c.id;b.append(sub);b.setAttribute('aria-pressed',c.id===masterEditing);b.onclick=()=>{masterEditing=c.id;renderSettings();};cell(tr,b);const formula=document.createElement('span');renderChemical(formula,c.formula,true);cell(tr,formula);cell(tr,image(c));mr.append(tr);}renderEditor(canEdit);$('print-set').disabled=!set||!members.length;$('print-master').disabled=!data.compounds.length;if($('add-dialog').open)renderAdd();}
+ renderMasterRows();renderEditor(canEdit);$('print-set').disabled=!set||!members.length;$('print-master').disabled=!data.compounds.length;if($('add-dialog').open)renderAdd();}
+function renderMasterRows(){
+ const mr=$('master-rows');mr.replaceChildren();for(const c of visible(data.compounds,'master')){const tr=document.createElement('tr');tr.classList.toggle('selected-row',c.id===masterEditing);const b=document.createElement('button');b.className='compound-choice';b.textContent=c.nameJa;const sub=document.createElement('small');sub.textContent=c.id;b.append(sub);b.setAttribute('aria-pressed',c.id===masterEditing);b.onclick=()=>{masterEditing=c.id;renderSettings();};cell(tr,b);const formula=document.createElement('span');renderChemical(formula,c.formula,true);cell(tr,formula);cell(tr,image(c));mr.append(tr);}
+}
 $('print-master').onclick=()=>OrgoPrint.open(data.compounds,{title:'マスターデータ',mode:'master',enabledIds:data.compounds.map(c=>c.id)});
 $('print-set').onclick=()=>{const s=findSet(editing),map=new Map(data.compounds.map(c=>[c.id,c]));OrgoPrint.open(s.compoundIds.map(id=>map.get(id)),{title:s.name,mode:'set',enabledIds:s.compoundIds.filter(id=>active(s.id,id))});};
 $('all-on').onclick=()=>bulk(true);$('all-off').onclick=()=>bulk(false);function bulk(value){const s=findSet(editing),map=new Map(data.compounds.map(c=>[c.id,c]));for(const c of visible(s.compoundIds.map(id=>map.get(id)),'set'))setActive(s.id,c.id,value);renderSettings();}

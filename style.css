@@ -21,6 +21,12 @@ dialog.settings{width:98vw;height:96dvh;max-height:96dvh;padding:18px}#settings-
 #add-summary{margin-right:8px}.registered{color:#52606d;background:#edf1f5;border-radius:4px;padding:3px 8px;flex:none}
 @media(max-height:650px){#master-panel>.master-workspace{flex:none;height:300px}}
 .csv-dialog{width:min(94vw,800px)}.csv-dialog>.toolbar,.csv-dialog>.choice-buttons{margin:14px 0;gap:10px}.csv-dialog select{min-height:44px;max-width:100%}
+.filter-modal-trigger{min-height:44px;align-self:start;text-align:left;overflow-wrap:anywhere}
+#master-filter-dialog{width:min(94vw,600px);padding:clamp(12px,4vw,24px)}
+#master-filter-dialog[open]{display:flex;flex-direction:column;gap:12px}
+#master-filter-dialog>.toolbar{flex-shrink:0}
+#master-filter-dialog>.toolbar button{min-height:44px}
+#master-filter-choices{min-height:0;overflow:auto;padding:4px}
 
 /* Main screen toolbar, aligned with the element bingo layout. */
 .main-header{gap:8px 12px}
