@@ -14,6 +14,30 @@ async (page) => {
   const groups=masterFilters.getByRole('button',{name:/^官能基・構造の分類：/});
   const tags=masterFilters.getByRole('button',{name:/^タグ：/});
   const allRows=await masterRows.count();
+  const skeleton=masterFilters.getByRole('group',{name:'骨格分類'});
+  const aromatic=skeleton.getByRole('checkbox',{name:'芳香族',exact:true});
+  const aliphatic=skeleton.getByRole('checkbox',{name:'脂肪族',exact:true});
+  for(const width of [1024,375]){
+    await page.setViewportSize({width,height:768});
+    const [keyword,first,second]=await Promise.all([
+      masterFilters.getByRole('searchbox').boundingBox(),
+      aromatic.locator('..').boundingBox(),
+      aliphatic.locator('..').boundingBox()
+    ]);
+    if(!keyword||!first||!second||Math.abs(keyword.y-first.y)>1||first.y!==second.y||
+      first.x-keyword.x-keyword.width<7||second.x-first.x-first.width<7||second.x+second.width>width)
+      throw Error('Skeleton filters in the first row at '+width+'px');
+  }
+  await aromatic.check();
+  const aromaticIds=await page.evaluate(()=>data.compounds.filter(c=>c.skeletonCategory==='芳香族').map(c=>c.id));
+  if(JSON.stringify(await masterRows.locator('small').allTextContents())!==JSON.stringify(aromaticIds))throw Error('Aromatic filter');
+  await aliphatic.check();
+  if(await masterRows.count()!==allRows)throw Error('Combined skeleton filters');
+  await aromatic.uncheck();
+  if(await masterRows.count()!==allRows-aromaticIds.length)throw Error('Aliphatic filter');
+  await aliphatic.uncheck();
+  if(await masterRows.count()!==allRows)throw Error('Cleared skeleton filter');
+  await page.setViewportSize({width:1024,height:768});
   async function checkModal(trigger,title,axis,value){
     await trigger.click({timeout:3000});
     const modal=page.getByRole('dialog',{name:title,exact:true});

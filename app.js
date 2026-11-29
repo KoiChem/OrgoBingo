@@ -46,9 +46,19 @@ $('settings').onclick=()=>{fallback();renderSettings();$('settings-dialog').show
 function filters(kind){
  const box=$(kind+'-filters'),state=filterState[kind];box.replaceChildren();
  const wrap=document.createElement('div');wrap.className='filter';
- const input=document.createElement('input');input.type='search';input.autocomplete='off';input.name=kind+'-compound-search';input.placeholder='キーワード';input.setAttribute('aria-label','キーワード');input.value=state.query;input.onchange=()=>{state.query=input.value;if(kind==='master')renderMasterRows();else renderSettings();};wrap.append(input);
+ const input=document.createElement('input');input.type='search';input.autocomplete='off';input.name=kind+'-compound-search';input.placeholder='キーワード';input.setAttribute('aria-label','キーワード');input.value=state.query;input.onchange=()=>{state.query=input.value;if(kind==='master')renderMasterRows();else renderSettings();};
+ if(kind==='master'){
+  const firstRow=document.createElement('div');firstRow.className='master-filter-first-row';
+  const skeleton=checks(['芳香族','脂肪族'],state.skeletonCategories,(value,on)=>{
+   state.skeletonCategories=on?[...state.skeletonCategories,value]:state.skeletonCategories.filter(x=>x!==value);
+   renderMasterRows();
+  });
+  skeleton.setAttribute('role','group');skeleton.setAttribute('aria-label','骨格分類');
+  firstRow.append(input,skeleton);wrap.append(firstRow);
+ }else wrap.append(input);
  for(const [key,label] of [['functionalGroups','官能基・構造の分類'],['skeletonCategories','骨格分類'],['tags','タグ']]){
-  if(kind==='master'&&key!=='skeletonCategories'){
+  if(kind==='master'){
+   if(key==='skeletonCategories')continue;
    const button=document.createElement('button');
    button.className='filter-modal-trigger';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','master-filter-dialog');
    const updateLabel=()=>{button.textContent=label+'：'+(state[key].length?state[key].length+'件':'指定なし');};
