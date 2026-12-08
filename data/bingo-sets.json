@@ -93,5 +93,37 @@
       "toluene",
       "naphthalene"
     ]
+  },
+  {
+    "id": "8f8c8d50-c083-40ff-8760-7269e858f7d5",
+    "name": "芳香族",
+    "compoundIds": [
+      "styrene",
+      "m-xylene",
+      "cumene-hydroperoxide",
+      "p-dichlorobenzene",
+      "benzenesulfonic-acid",
+      "sodium-benzenesulfonate",
+      "o-nitrotoluene",
+      "phenol",
+      "p-cresol",
+      "2-naphthol",
+      "sodium-phenoxide",
+      "picric-acid",
+      "phenyl-acetate",
+      "benzoic-acid",
+      "isophthalic-acid",
+      "phthalic-anhydride",
+      "salicylic-acid",
+      "methyl-salicylate",
+      "aspirin",
+      "aniline",
+      "anilinium-chloride",
+      "acetanilide",
+      "benzenediazonium-chloride",
+      "p-phenylazophenol",
+      "acetic-anhydride",
+      "maleic-anhydride"
+    ]
   }
 ]
